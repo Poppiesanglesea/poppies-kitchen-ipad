@@ -88,7 +88,7 @@ async function refresh() {
     $("stale").hidden = true;
     render();
   } else if (b.code !== "not_paired") {
-    $("stale").textContent = b.code === "no_schedule" ? b.error : S ? `Can't refresh. This is how it looked at ${time(updated)}, so it may be out of date.` : "Can't connect. Check the internet, then tap Refresh.";
+    $("stale").textContent = ["no_schedule", "not_ready"].includes(b.code) ? b.error : S ? `Can't refresh. This is how it looked at ${time(updated)}, so it may be out of date.` : "Can't connect. Check the internet, then tap Refresh.";
     $("stale").hidden = false;
     if (S && day && S.day.date !== day) renderDay();    // never show one day's list under another day's name
   }
