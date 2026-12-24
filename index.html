@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://xcolpextsojdtbfscvse.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="kitchen-api" content="https://xcolpextsojdtbfscvse.supabase.co/functions/v1/kitchen-app">
+<meta name="kitchen-region" content="ap-northeast-1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fafaf9">
+<title>Poppie's Kitchen</title>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Kitchen and café</h1>
+  <p id="updated" role="status"></p>
+  <button id="refresh" class="quiet">Refresh</button>
+</header>
+<p id="demo" class="note" hidden>Demo. Suppliers and amounts are made up, and the clock starts at 9 am on Thursday 24 December 2026.</p>
+<p id="stale" class="warn" role="alert" hidden></p>
+<form id="pair" class="card" hidden>
+  <h2>Set up this device</h2>
+  <p id="pair-hint">On an iPad or iPhone, add this page to the Home Screen first, then open it from there and set it up. This only has to be done once.</p>
+  <label for="pair-code">Device code from Josh</label>
+  <input id="pair-code" type="password" autocomplete="off" autocapitalize="none" required>
+  <button class="main">Set up</button>
+  <p class="error" role="alert"></p>
+</form>
+<nav id="tabs" hidden>
+  <button data-tab="today">Coming in</button>
+  <button data-tab="order">To order <span id="count"></span></button>
+</nav>
+<div id="filter" class="seg" role="group" aria-label="Show" hidden>
+  <button data-area="">All</button><button data-area="Kitchen">Kitchen</button><button data-area="Café">Café</button>
+</div>
+<main id="main" hidden>
+  <section id="today" aria-label="Coming in">
+    <div id="strip" role="group" aria-label="Pick a day"></div>
+    <div class="dayhead">
+      <button id="prev" class="quiet" aria-label="Day before">‹</button>
+      <h2 id="dayname"></h2>
+      <button id="next" class="quiet" aria-label="Day after">›</button>
+    </div>
+    <div class="dayhead"><button id="gotoday" class="link">Back to today</button><label class="pick">Another day <input id="date" type="date"></label></div>
+    <div id="day"></div>
+    <div id="mail"></div>
+    <details id="unknown"><summary>Suppliers without a standing order here</summary><ul></ul></details>
+  </section>
+  <section id="order" aria-label="To order">
+    <form id="add" class="card" autocomplete="off">
+      <label for="item">What do we need?</label>
+      <input id="item" maxlength="120" enterkeyhint="done">
+      <div id="matches" aria-live="polite"></div>
+      <div id="more" hidden>
+        <div class="two">
+          <div><label for="qty">How much?</label><input id="qty" maxlength="40" placeholder="e.g. 2 cases"></div>
+          <div><label for="supplier">Supplier, if you know</label><select id="supplier"></select></div>
+        </div>
+        <label for="note">Note, if needed</label><input id="note" maxlength="200">
+        <fieldset class="seg" id="area"><legend>Who's it for?</legend></fieldset>
+        <fieldset id="names"><legend>Tap your name to add it</legend></fieldset>
+      </div>
+      <p id="said" role="status"></p>
+    </form>
+    <div id="lock"></div>
+    <div id="list"></div>
+    <div id="done"></div>
+  </section>
+</main>
+<dialog id="buyer">
+  <form>
+    <h2>Unlock ordering</h2>
+    <p id="buyer-hint"></p>
+    <label for="buyer-code">Buyer code</label>
+    <input id="buyer-code" type="password" autocomplete="off" autocapitalize="none" required>
+    <label for="buyer-name">Your name</label>
+    <select id="buyer-name" required></select>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="quiet" id="buyer-cancel">Cancel</button><button class="main">Unlock</button></div>
+  </form>
+</dialog>
+<dialog id="edit">
+  <form>
+    <h2></h2>
+    <label for="e-qty">How much?</label><input id="e-qty" maxlength="40">
+    <label for="e-supplier">Supplier</label><select id="e-supplier"></select>
+    <label for="e-area">For</label><select id="e-area"><option value="">Not sorted</option><option>Kitchen</option><option>Café</option></select>
+    <label for="e-note">Note</label><input id="e-note" maxlength="200">
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="quiet danger" id="e-remove">Take off the list</button><button type="button" class="quiet" id="e-cancel">Cancel</button><button class="main">Save</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
