@@ -1,4 +1,4 @@
-import { compare, itemKey } from "./match.js";
+import { compare, itemKey } from "./match.js?v=1c027d47710f";
 
 const $ = (id) => document.getElementById(id);
 // Everything typed by a person goes through text nodes, never HTML.
