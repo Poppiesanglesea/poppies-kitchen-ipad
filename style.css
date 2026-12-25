@@ -56,3 +56,5 @@ dialog { border: 0; border-radius: 16px; padding: 20px; width: min(420px, calc(1
 @media (max-width: 999px) { main[data-tab="today"] #order, main[data-tab="order"] #today { display: none; } }
 @media (min-width: 1000px) { nav { display: none !important; } main { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; } section { min-width: 0; } }
 @media (max-width: 420px) { .two { grid-template-columns: 1fr; gap: 0; } header h1 { font-size: 19px; } header p { font-size: 13px; } }
+#home { display: flex; align-items: center; gap: 8px; font-weight: 600; } #home svg { width: 20px; height: 20px; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }

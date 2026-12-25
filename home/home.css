@@ -1,0 +1,35 @@
+:root { --green: #3f6b4e; --soft-green: #e9f0eb; --ink: #1c1917; --soft: #57534e; --line: #e7e5e4; --bg: #fafaf9; --warn: #92400e; --warnbg: #fef3c7; --bad: #b91c1c; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 940px; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  font: 17px/1.45 Inter, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; } header img { border-radius: 14px; } header div { flex: 1; min-width: 0; }
+h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em; margin: 0; font-weight: 650; } h2 { font-size: 21px; margin: 0 0 6px; }
+p { margin: 0; } header p, footer p, .card > p { color: var(--soft); }
+main { flex: 1; }
+button, input, select { font: inherit; color: inherit; min-height: 48px; border-radius: 12px; border: 1px solid #d6d3d1; background: #fff; padding: 9px 16px; }
+input:not([type=checkbox]), select { width: 100%; } button { cursor: pointer; font-weight: 600; } button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #7fb08f; outline-offset: 2px; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#lock { display: flex; align-items: center; gap: 8px; }
+#areas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.area { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; min-height: 196px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; font-weight: 400; transition: transform .12s, border-color .12s; }
+.area:active { transform: scale(.985); border-color: var(--green); }
+.area i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--soft-green); color: var(--green); margin-bottom: auto; } .area i svg { width: 28px; height: 28px; }
+.area b { font-size: 22px; letter-spacing: -.01em; margin-top: 18px; } .area span { color: var(--soft); font-size: 16px; }
+.area.mine { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.card { max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 26px; }
+label, legend { display: block; margin: 18px 0 6px; padding: 0; font-weight: 600; font-size: 16px; } fieldset { border: 0; margin: 18px 0 0; padding: 0; } legend { margin-top: 0; }
+.tick { display: flex; align-items: center; gap: 14px; margin: 0; min-height: 60px; font-weight: 500; border-top: 1px solid var(--line); } .tick input { width: 24px; height: 24px; min-height: 0; accent-color: var(--green); }
+small { display: block; color: var(--soft); font-weight: 400; font-size: 15px; }
+.main { background: var(--green); border-color: var(--green); color: #fff; } #unlock .main { width: 100%; margin-top: 18px; } #pin { font-size: 24px; letter-spacing: .3em; text-align: center; }
+.quiet { background: none; border-color: transparent; color: var(--soft); font-weight: 500; }
+.row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.error { color: var(--bad); margin-top: 12px; } .error:empty { display: none; }
+.note, .warn { border-radius: 14px; padding: 12px 16px; margin: 0 0 18px; background: var(--soft-green); } .warn { background: var(--warnbg); color: var(--warn); }
+details { margin-top: 20px; border-top: 1px solid var(--line); } summary { min-height: 48px; padding-top: 12px; cursor: pointer; color: var(--soft); }
+ul { list-style: none; margin: 10px 0 0; padding: 0; } li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 10px 0; } li div { flex: 1; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; min-height: 48px; font-size: 15px; }
+@media (max-width: 560px) { #areas { grid-template-columns: 1fr; gap: 12px; } .area { min-height: 0; padding: 18px; } .area b { margin-top: 12px; } h1 { font-size: 23px; } header { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .area { transition: none; } }

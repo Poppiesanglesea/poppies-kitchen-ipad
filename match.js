@@ -16,3 +16,11 @@ export function compare(a, b) {
   const [s, l] = x.length <= y.length ? [x, y] : [y, x];
   return s.every(w => l.includes(w)) ? "similar" : "";
 }
+
+// Is this delivery for this area? One rule for Home's numbers, the day strip and the cards, so they always agree.
+// Nothing sorted yet, or no items listed, counts for everyone. No area means All.
+export const concerns = (delivery, area) => !area || !delivery.lines.length || delivery.lines.some((l) => !l.area || l.area === area);
+export const tally = (view, area) => {
+  const ours = view.deliveries.filter((d) => d.status !== "not_coming" && concerns(d, area)), check = ours.filter((d) => d.status === "check").length;
+  return { due: ours.length - check, check };
+};

@@ -5,16 +5,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://xcolpextsojdtbfscvse.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="kitchen-api" content="https://xcolpextsojdtbfscvse.supabase.co/functions/v1/kitchen-app">
-<meta name="kitchen-region" content="ap-northeast-1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fafaf9">
 <title>Poppie's Kitchen</title>
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=f059b1adc8ba">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=5137fc0158d5">
 </head>
 <body>
 <header>
-  <h1>Kitchen and café</h1>
+  <button id="home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <h1 id="title">Kitchen and café</h1>
   <p id="updated" role="status"></p>
   <button id="refresh" class="quiet">Refresh</button>
 </header>
@@ -92,6 +91,6 @@
     <div class="row"><button type="button" class="quiet danger" id="e-remove">Take off the list</button><button type="button" class="quiet" id="e-cancel">Cancel</button><button class="main">Save</button></div>
   </form>
 </dialog>
-<script type="module" src="app.js?v=e8d7960fe6d9"></script>
+<script type="module" src="app.js?v=ba2528c4e08d"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-import { compare, itemKey } from "./match.js?v=1c027d47710f";
+import { compare, itemKey, concerns } from "./match.js?v=4558dbbe3002";
+import { call as ask, pair, note } from "./device.js?v=3fc594a4c315";
 
 const $ = (id) => document.getElementById(id);
 // Everything typed by a person goes through text nodes, never HTML.
@@ -24,57 +25,19 @@ const when = (at) => melbourne(at, { weekday: "short", day: "numeric", month: "s
 const nameOf = (d) => d === S.today ? "Today" : d === move(S.today, 1) ? "Tomorrow" : shortDay(d);
 
 if (window.top !== window) document.documentElement.hidden = true;   // never inside someone else's page
-let S = null, day = null /* null follows today, past midnight too */, tab = "today", area = "", skew = 0, turn = 0, busy = false, updated = null;
+const AREAS = { cafe: "Café", kitchen: "Kitchen" };       // Home opens this page at #area=cafe or #area=kitchen
+let S = null, day = null /* null follows today, past midnight too */, tab = "today", area = AREAS[location.hash.slice(6)] ?? "", skew = 0, turn = 0, busy = false, updated = null;
 const forArea = (a) => !area || !a || a === area;       // unsorted things show for everyone
 const now = () => Date.now() + skew;
 const buyer = () => S?.buyer_until > now() ? store.get("buyer") : null;
 
-// ---- this device's own key. The browser keeps it and signs with it, but won't hand it over, not even to this page.
-// So there is no password or token in storage for another page on the same address to read.
-const setting = (name) => document.querySelector(`meta[name="kitchen-${name}"]`).content;
-const API = setting("api").replace(/\/$/, ""), REGION = setting("region");
-const keys = (mode, use) => new Promise((ok, no) => {
-  const o = indexedDB.open("kitchen-device", 1);
-  o.onupgradeneeded = () => o.result.createObjectStore("device");
-  o.onerror = () => no(o.error);
-  o.onsuccess = () => {
-    const t = o.result.transaction("device", mode), r = use(t.objectStore("device"));
-    t.oncomplete = () => { o.result.close(); ok(r.result); }; t.onerror = t.onabort = () => { o.result.close(); no(t.error); };
-  };
-});
-let me;
-const device = async () => me ??= await keys("readonly", (s) => s.get("me")).catch(() => null) ?? null;
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const newKey = () => crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
-async function pair(code) {
-  let pairKey;
-  try { pairKey = await newKey(); } catch { return { ok: false, code: "no_key", error: "This browser can't set up the app. Update it, or use Safari." }; }
-  const { x, y, kty, crv } = await crypto.subtle.exportKey("jwk", pairKey.publicKey);
-  const b = await send("/api/pair", JSON.stringify({ code, key: { kty, crv, x, y } }));
-  if (!b.ok) return b;
-  const mine = { id: b.device, key: pairKey.privateKey };
-  try { await keys("readwrite", (s) => s.put(mine, "me")); } catch { return { ok: false, code: "no_store", error: "This browser won't remember the set-up. Turn off private browsing and try again." }; }
-  me = mine;
-  return b;
-}
-
-// ---- talking to the server
-let ahead = 0;                                          // how far the server's clock is ahead of this device's
-async function send(path, body) {
-  const d = await device(), at = Date.now() + ahead, headers = { ...(body ? { "content-type": "application/json" } : {}), ...(REGION ? { "x-region": REGION } : {}) };
-  if (d) Object.assign(headers, { "x-device": d.id, "x-at": String(at),
-    "x-sig": b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, d.key, new TextEncoder().encode([body ? "POST" : "GET", path, at, body ?? ""].join("\n")))) });
-  const r = await fetch(API + path, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(12000), headers, ...(body ? { method: "POST", body } : {}) });
-  return r.json();
-}
+// ---- talking to the server. device.js signs every request with this device's own key.
+const HOME = "home/", inHome = () => note.get();
+const goHome = () => location.replace(HOME);
 async function call(path, body) {
-  const text = body && JSON.stringify(body);
-  let b;
-  try {
-    b = await send(path, text);
-    if (b.code === "not_paired" && b.demo && (await pair("")).ok) b = await send(path, text);
-    if (b.code === "clock") { ahead = Date.parse(b.now) - Date.now(); b = await send(path, text); }
-  } catch { return { ok: false, code: "unsure", error: body ? "We couldn't confirm that was saved. Tap again. It won't be saved twice." : "No connection." }; }
+  let b = await ask(path, body);
+  if (b.code === "not_paired" && b.demo && !inHome() && (await pair("")).ok) b = await ask(path, body);
+  if (inHome() ? ["locked", "not_allowed", "not_paired"].includes(b.code) : b.code === "locked") { document.documentElement.hidden = true; goHome(); return b; }
   if (b.code === "not_paired") { $("pair").hidden = false; for (const id of ["main", "tabs", "filter"]) $(id).hidden = true; }
   return b;
 }
@@ -119,6 +82,7 @@ const press = (sel, attr, value) => document.querySelectorAll(sel).forEach((b) =
 function render() {
   $("updated").textContent = "Updated " + time(updated);
   $("demo").hidden = !S.demo;
+  $("title").textContent = area || "Kitchen and café";
   $("main").dataset.tab = tab;
   press("#tabs button", "tab", tab); press("#filter button", "area", area);
   renderDay(); renderForm(); renderList();
@@ -136,8 +100,9 @@ function renderDay() {
   $("prev").disabled = date <= S.limits.from; $("next").disabled = date >= S.limits.to;
   $("gotoday").hidden = date === S.today;
   Object.assign($("date"), { min: S.limits.from, max: S.limits.to }); if (document.activeElement !== $("date")) $("date").value = date;
-  draw("strip", [S.strip, date], () => S.strip.map((d) => el("button", { type: "button", "aria-pressed": String(d.date === date),
-      "aria-label": `${longDay(d.date)}, ${d.closed ? "we're closed, " : ""}${d.coming} coming${d.check ? ", something to check" : ""}`, on: () => pick(d.date) },
+  const strip = S.strip.map((d) => { const a = area && d.areas?.[area]; return a ? { ...d, coming: a.due, check: a.check > 0 } : d; });
+  draw("strip", [strip, date, area], () => strip.map((d) => el("button", { type: "button", "aria-pressed": String(d.date === date),
+      "aria-label": `${longDay(d.date)}${area && ", " + area}, ${d.closed ? "we're closed, " : ""}${d.coming} coming${d.check ? ", something to check" : ""}`, on: () => pick(d.date) },
     utc(d.date, { weekday: "short" }), el("b", {}, utc(d.date, { day: "numeric" })), el("small", {}, d.check ? "check" : d.closed ? "closed" : d.coming ? d.coming + " in" : "–"))));
   draw("unknown", S.not_known, () => [el("summary", {}, "Suppliers without a standing order here"), el("ul", {}, S.not_known.map((n) => el("li", {}, el("b", {}, n.supplier), el("p", { className: "why" }, n.why))))]);
   $("unknown").hidden = !S.not_known.length;
@@ -146,8 +111,8 @@ function renderDay() {
   draw("day", [v, area, date < S.today], () => [
     date < S.today && el("p", { className: "note" }, "This day has passed. This is what was due, not what arrived."),
     v.closed && el("p", { className: "note" }, v.closed),
-    !v.deliveries.length && el("p", { className: "empty" }, "No standing orders due this day."),
-    ...v.deliveries.map(card)]);
+    !v.deliveries.some((d) => concerns(d, area)) && el("p", { className: "empty" }, area ? `Nothing due for the ${area.toLowerCase()} this day.` : "No standing orders due this day."),
+    ...v.deliveries.filter((d) => concerns(d, area)).map(card), others(v.deliveries.filter((d) => !concerns(d, area)))]);
 }
 // When the supplier emails were last read in full, and any that need a person.
 function renderMail() {
@@ -187,6 +152,14 @@ function card(d) {
     shop.length > 0 && el("details", {}, el("summary", {}, `For the shop: ${shop.length} ${shop.length === 1 ? "item" : "items"}`), el("ul", {}, shop.map((l) => lineRow(d, l)))),
     d.dropped.length > 0 && el("p", { className: "why" }, (d.history ? "On past invoices, but not on this order: " : "Usually comes, but not on this order: ") + d.dropped.join(", ") + "."),
     el("details", {}, el("summary", {}, d.checked_on ? `Checked ${shortDay(d.checked_on)}` : "Not checked with the supplier"), el("p", { className: "why" }, "From: " + d.source)));
+}
+// Suppliers bringing nothing for the area picked: named in one line, never counted, and in full under All.
+function others(ds) {
+  if (!ds.length) return null;
+  return el("p", { className: "why", id: "others" }, "Not for the " + area.toLowerCase() + ": " + ds.map((d) => {
+    const who = [...new Set(d.lines.map((l) => l.area === "Shop" ? "shop" : l.area.toLowerCase()))].join(" and ");
+    return `${d.supplier} (${d.status === "not_coming" ? "not coming" : "for the " + who}${d.status === "check" ? ", check" : ""})`;
+  }).join(", ") + ". Tap All to see everything.");
 }
 function pick(d) { day = d === S.today ? null : d; renderDay(); refresh(); }
 
@@ -325,6 +298,16 @@ $("gotoday").addEventListener("click", () => pick(S.today));
 $("date").addEventListener("change", (e) => { const d = e.target.value; if (d && d >= S.limits.from && d <= S.limits.to) pick(d); });
 $("tabs").addEventListener("click", (e) => { const t = e.target.closest("button")?.dataset.tab; if (t) { tab = t; render(); } });
 $("filter").addEventListener("click", (e) => { const a = e.target.closest("button")?.dataset.area; if (a !== undefined) { area = a; render(); } });
+// Back to the staff Home, if this device belongs to it.
+$("home").hidden = !inHome();
+$("home").addEventListener("click", () => {
+  if (busy) return say("Saving. Wait a moment before leaving.");
+  if ($("edit").open || $("item").value.trim() && !confirm("What you've typed isn't on the list yet. Leave anyway?")) return;
+  store.set("buyer", ""); goHome();                     // Home closes ordering on the server as well
+});
+// swiping back to this page after a lock shows nothing until the server has been asked again
+addEventListener("pageshow", (e) => { if (e.persisted) { if (note.get()?.locked) goHome(); else refresh(); } });
+if (note.get()?.locked) { document.documentElement.hidden = true; goHome(); }
 const visible = () => document.visibilityState === "visible" && !busy;
 document.addEventListener("visibilitychange", () => visible() && refresh());
 addEventListener("online", refresh);

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self' https://xcolpextsojdtbfscvse.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fafaf9">
+<title>Poppie's</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="home.css?v=e1c81cd6f9db">
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="" width="52" height="52">
+  <div><h1 id="hello">Poppie's</h1><p id="date"></p></div>
+  <button id="lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
+</header>
+<p id="demo" class="note" hidden>Demo. Everything here is made up.</p>
+<p id="message" class="warn" role="alert" hidden></p>
+<main>
+  <section id="areas" aria-label="Areas" hidden></section>
+  <form id="unlock" class="card" hidden>
+    <h2>Locked</h2>
+    <p id="locked-name"></p>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" required>
+    <p class="error" role="alert"></p>
+    <button class="main">Unlock</button>
+  </form>
+  <form id="setup" class="card" hidden autocomplete="off">
+    <h2 id="setup-title">Set up this device</h2>
+    <p id="setup-hint">On an iPad or iPhone, add this page to the Home Screen first, then open it from there and set it up. This only has to be done once.</p>
+    <label for="s-code">Device code from Josh</label>
+    <input id="s-code" type="password" autocomplete="off" autocapitalize="none" required>
+    <label for="s-name">Name for this device</label>
+    <input id="s-name" maxlength="40" placeholder="e.g. Grocer counter iPad" required>
+    <fieldset id="s-apps"><legend>What can it use?</legend>
+      <label class="tick"><input type="checkbox" value="shop" checked><span>Shop<small>Grocer, and Garden and Gift</small></span></label>
+      <label class="tick"><input type="checkbox" value="kitchen" checked><span>Café and Kitchen<small>Deliveries coming in, and what to order</small></span></label>
+    </fieldset>
+    <label for="s-opens">Which area does it open on?</label>
+    <select id="s-opens"></select>
+    <label for="s-pin" id="s-pin-label">PIN for the lock, 4 to 8 numbers</label>
+    <input id="s-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="button" class="quiet" id="s-cancel" hidden>Cancel</button><button class="main" id="s-save">Set up</button></div>
+    <details id="others" hidden><summary>Devices set up now</summary><p>Type the device code above first.</p><button type="button" id="s-list">Show devices</button><ul id="devices"></ul></details>
+  </form>
+</main>
+<footer><p id="where"></p><button id="settings" class="quiet" hidden>Settings</button></footer>
+<script type="module" src="home.js?v=8e0639ace99a"></script>
+</body>
+</html>
